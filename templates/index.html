@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Text Analyzer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f0f2f5; font-family: 'Segoe UI', sans-serif; }
+        .main-card { border: none; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        #resultArea { display: none; }
+    </style>
+</head>
+<body class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card main-card p-4 mb-4">
+                <h2 class="text-center mb-4">AI Content Insights</h2>
+                <textarea id="inputText" class="form-control mb-3" rows="8" placeholder="Paste long-form text here..."></textarea>
+                <button id="btnRun" onclick="processText()" class="btn btn-primary w-100 py-2 fw-bold">Run AI Analysis</button>
+            </div>
+
+            <div id="loader" class="text-center mb-4" style="display:none;">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="text-muted mt-2">AI is analyzing content...</p>
+            </div>
+
+            <div id="resultArea" class="card main-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-success fs-6" id="resTopic">Topic</span>
+                    <span class="text-muted">Confidence: <b id="resConf">0</b>%</span>
+                </div>
+                <h5>Summary:</h5>
+                <p id="resSummary" class="text-secondary"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function processText() {
+            const text = document.getElementById('inputText').value;
+            const btn = document.getElementById('btnRun');
+            const loader = document.getElementById('loader');
+            const resultArea = document.getElementById('resultArea');
+
+            if (text.length < 100) return alert("Text too short!");
+
+            btn.disabled = true;
+            loader.style.display = 'block';
+            resultArea.style.display = 'none';
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ text: text })
+                });
+                const data = await response.json();
+                
+                if(data.error) { alert(data.error); }
+                else {
+                    document.getElementById('resTopic').innerText = data.topic;
+                    document.getElementById('resConf').innerText = data.confidence;
+                    document.getElementById('resSummary').innerText = data.summary;
+                    resultArea.style.display = 'block';
+                }
+            } catch (e) {
+                alert("Server error. Check terminal.");
+            } finally {
+                btn.disabled = false;
+                loader.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
